@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tài Xỉu Hoàng Gia - Online Multiplayer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: radial-gradient(circle at 50% 30%, #2b1a0c 0%, #140b05 58%, #060301 100%);
+            color: #fff8e7;
+            min-height: 100vh;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-casino { font-family: 'Cinzel', serif; }
+        .taixiu-board {
+            background: linear-gradient(155deg, #f5d896 0%, #c69148 18%, #8b5b22 45%, #dcb166 78%, #6b4114 100%);
+            border: 2.5px solid #ffe9ad;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 28px rgba(217, 174, 100, 0.28), inset 0 2px 5px rgba(255, 250, 220, 0.8), inset 0 -5px 14px rgba(45, 25, 5, 0.82);
+            border-radius: 24px;
+        }
+        @media (min-width: 640px) { .taixiu-board { border-width: 3px; border-radius: 34px; } }
+        .board-inner {
+            background: linear-gradient(180deg, rgba(64, 38, 13, 0.72) 0%, rgba(25, 13, 4, 0.92) 100%);
+            border: 1.5px solid rgba(255, 226, 150, 0.45);
+            box-shadow: inset 0 6px 20px rgba(0, 0, 0, 0.75);
+            border-radius: 18px;
+        }
+        @media (min-width: 640px) { .board-inner { border-width: 2px; border-radius: 26px; } }
+        .gold-text {
+            background: linear-gradient(180deg, #fffbe0 0%, #f7d06b 45%, #b87c1e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85));
+        }
+        .board-grid-3 { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; }
+        @media (min-width: 480px) { .board-grid-3 { gap: 10px; } }
+        @media (min-width: 640px) { .board-grid-3 { gap: 16px; } }
+        .bronze-icon-btn {
+            background: radial-gradient(circle at 35% 30%, #523113 0%, #221205 70%, #0d0602 100%);
+            border: 1.5px solid #f0c975;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.7), inset 0 1px 3px rgba(255, 232, 168, 0.35);
+            color: #fce2a2;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .bronze-icon-btn:hover { filter: brightness(1.18); }
+        .bronze-icon-btn:active { transform: scale(0.92); }
+        .bronze-icon-btn.active { border-color: #fde047; box-shadow: 0 0 12px rgba(253, 224, 71, 0.8), inset 0 0 6px rgba(253, 224, 71, 0.35); }
+        .side-card {
+            background: linear-gradient(180deg, #dbb372 0%, #a87336 52%, #7d4e1f 100%);
+            border: 2px solid #ffe4a3;
+            box-shadow: inset 0 3px 10px rgba(255, 245, 200, 0.45), inset 0 -4px 10px rgba(40, 20, 4, 0.72), 0 6px 14px rgba(0, 0, 0, 0.55);
+            transition: filter 0.2s ease, transform 0.15s ease;
+        }
+        .side-card:hover { filter: brightness(1.06); }
+        .side-card:active { transform: scale(0.97); }
+        .side-card.win-highlight {
+            border-color: #fef08a !important;
+            box-shadow: 0 0 28px rgba(254, 240, 138, 0.95), inset 0 0 22px rgba(254, 240, 138, 0.65) !important;
+            animation: pulseWin 0.75s infinite alternate;
+        }
+        @keyframes pulseWin { from { filter: brightness(1); transform: scale(1); } to { filter: brightness(1.24); transform: scale(1.02); } }
+        .burgundy-pill {
+            background: linear-gradient(180deg, #75101e 0%, #480610 55%, #2b0308 100%);
+            border: 1.5px solid rgba(255, 214, 128, 0.65);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.78), 0 2px 5px rgba(0, 0, 0, 0.45);
+        }
+        .center-arena {
+            position: relative; width: clamp(106px, 28vw, 186px); height: clamp(106px, 28vw, 186px); margin: 0 auto; border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e5e7eb 58%, #9ca3af 100%);
+            border: 3.5px solid #f2ca74; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85), 0 0 0 2.5px #3c2208, inset 0 4px 12px rgba(0, 0, 0, 0.35);
+            display: flex; align-items: center; justify-content: center; overflow: visible;
+        }
+        .bowl {
+            position: absolute; inset: -4px; border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #3d240d 0%, #1d0e04 62%, #090401 100%);
+            border: 3.5px solid #f4cf7a; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.9), inset 0 6px 14px rgba(255, 224, 150, 0.16), inset 0 -8px 18px rgba(0, 0, 0, 0.85);
+            z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: grab; touch-action: none; transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .bowl.dragging { cursor: grabbing; transition: none !important; }
+        .bowl.opened { display: none !important; pointer-events: none; }
+        @keyframes shakePlate {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(-8px, -6px) rotate(-5deg); }
+            50% { transform: translate(9px, 5px) rotate(5deg); }
+            75% { transform: translate(-8px, 7px) rotate(-4deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+        .shaking { animation: shakePlate 0.18s infinite linear; }
+        .dice {
+            width: clamp(36px, 8.5vw, 56px); height: clamp(36px, 8.5vw, 56px);
+            background: linear-gradient(145deg, #ffffff 0%, #e2e8f0 100%); border-radius: 22%;
+            border: 1.5px solid rgba(148, 163, 184, 0.55); box-shadow: 0 5px 10px rgba(0, 0, 0, 0.45);
+            display: flex; align-items: center; justify-content: center; position: absolute;
+        }
+        .dice svg { width: 100%; height: 100%; display: block; }
+        .dice-pip-red { fill: #dc2626; stroke: #7f1d1d; stroke-width: 1.8; }
+        .dice-pip-dark { fill: #0f172a; stroke: #020617; stroke-width: 1.4; }
+        #dice-1 { top: 8%; left: 50%; transform: translateX(-50%) rotate(-10deg); }
+        #dice-2 { bottom: 10%; left: 9%; transform: rotate(15deg); }
+        #dice-3 { bottom: 11%; right: 9%; transform: rotate(-12deg); }
+        .chip-btn { transition: transform 0.14s ease; border: 1.5px dashed rgba(255, 255, 255, 0.72); }
+        .chip-btn:active { transform: scale(0.92); }
+        .bead-bar { background: linear-gradient(180deg, #1a0f05 0%, #0c0602 100%); border: 1.5px solid rgba(240, 201, 117, 0.55); }
+        .bead-tai { background: radial-gradient(circle at 35% 30%, #4b5563 0%, #111827 65%, #000000 100%); border: 1.5px solid #9ca3af; display: inline-block; }
+        .bead-xiu { background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e5e7eb 60%, #9ca3af 100%); border: 1.5px solid #ffffff; display: inline-block; }
+        .soicau-modal-box { background: linear-gradient(155deg, #2d1b3d 0%, #1b1026 42%, #24160e 100%); border: 2.5px solid #e7c272; border-radius: 22px; }
+        .dice-toggle-pill { transition: all 0.2s ease; border: 1.5px solid rgba(255, 255, 255, 0.35); }
+        .dice-toggle-pill.inactive { opacity: 0.38; filter: grayscale(0.75); }
+        .bet-panel-active-tai { border-color: #fde047 !important; box-shadow: 0 0 20px rgba(253, 224, 71, 0.28); }
+        .bet-panel-active-xiu { border-color: #f8fafc !important; box-shadow: 0 0 20px rgba(248, 250, 252, 0.26); }
+        .custom-scroll::-webkit-scrollbar { height: 4px; width: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(240, 201, 117, 0.55); border-radius: 10px; }
+        @keyframes floatUp {
+            0% { opacity: 0; transform: translate(-50%, 10px) scale(0.92); }
+            15% { opacity: 1; transform: translate(-50%, 0) scale(1.02); }
+            85% { opacity: 1; transform: translate(-50%, -4px) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
+        }
+        .toast-anim { animation: floatUp 2.6s forwards ease-out; }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-1.5 sm:p-4">
+    <div id="toast-container" class="pointer-events-none fixed top-2 sm:top-4 left-1/2 -translate-x-1/2 z-[60] w-full max-w-xs text-center"></div>
+
+    <main class="w-full max-w-[740px] taixiu-board p-1.5 sm:p-2.5 relative">
+        <div class="board-inner p-2 sm:p-3 flex flex-col gap-1.5 sm:gap-2.5">
+            <header class="flex items-center justify-between gap-1.5 pb-0.5">
+                <div class="flex flex-col items-start justify-center min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-casino text-sm sm:text-2xl font-black gold-text tracking-wider leading-none whitespace-nowrap">TÀI XỈU</h1>
+                        <span id="online-status-pill" class="px-1.5 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-400/60 text-[8.5px] font-black text-emerald-300 whitespace-nowrap">
+                            LIVE • <span id="online-count-display">1</span>
+                        </span>
+                    </div>
+                    <div class="text-[9px] sm:text-xs font-extrabold text-amber-200/90 mt-0.5 tabular-nums">#<span id="session-id-display">1</span></div>
+                </div>
+                <div class="flex items-center gap-1 sm:gap-1.5">
+                    <button id="user-badge" onclick="handleUserBadgeClick()" class="flex items-center gap-1 bg-black/75 border border-amber-400/60 rounded-full px-2 sm:px-2.5 py-1 cursor-pointer hover:border-yellow-300 transition">
+                        <i class="fa-solid fa-user text-amber-300 text-[9px] sm:text-xs"></i>
+                        <span id="username-display" class="text-[9px] sm:text-xs font-extrabold text-amber-100 max-w-[68px] sm:max-w-[95px] truncate">Đăng nhập</span>
+                    </button>
+                    <div class="flex items-center gap-1 bg-black/75 border border-amber-400/60 rounded-full px-2 sm:px-3 py-1">
+                        <i class="fa-solid fa-coins text-yellow-400 text-[10px] sm:text-sm"></i>
+                        <span id="balance-display" class="text-[10px] sm:text-sm font-black text-yellow-300 tabular-nums">0</span>
+                    </div>
+                    <button onclick="openModal('kids-menu-modal')" class="bronze-icon-btn px-2 sm:px-3 h-7 sm:h-9 rounded-full flex items-center gap-1 text-[10px] sm:text-xs font-black text-yellow-200">
+                        <i class="fa-solid fa-bars"></i><span class="hidden sm:inline">Menu</span>
+                    </button>
+                    <button onclick="openChatModal()" class="bronze-icon-btn relative w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-[10px] sm:text-sm text-yellow-200">
+                        <i class="fa-solid fa-comments"></i>
+                        <span id="chat-unread-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-600 border border-yellow-200 text-white text-[9px] font-black leading-none items-center justify-center">0</span>
+                    </button>
+                    <button id="header-admin-btn" onclick="toggleAdminCrownPanel(event)" class="hidden bronze-icon-btn active relative w-7 h-7 sm:w-9 sm:h-9 rounded-full items-center justify-center text-[10px] sm:text-sm text-yellow-300">
+                        <i class="fa-solid fa-crown"></i>
+                        <span id="crown-ticket-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-600 border border-yellow-200 text-white text-[9px] font-black leading-none items-center justify-center">0</span>
+                    </button>
+                </div>
+            </header>
+
+            <section class="board-grid-3 py-1">
+                <div class="flex flex-col items-center gap-1 sm:gap-2 w-full min-w-0">
+                    <div class="flex items-center gap-1 px-2 sm:px-3 py-0.5 rounded-full bg-black/60 border border-amber-400/45 text-[9px] sm:text-xs font-bold text-amber-100">
+                        <i class="fa-solid fa-users text-yellow-400 text-[9px] sm:text-[11px]"></i><span id="players-tai" class="tabular-nums">0</span>
+                    </div>
+                    <button id="bet-tai" onclick="openBetPanel('tai')" class="side-card w-full rounded-2xl sm:rounded-3xl py-2.5 sm:py-5 px-1 sm:px-3 flex flex-col items-center justify-center cursor-pointer">
+                        <span class="font-casino text-2xl sm:text-5xl font-black text-[#120b05] tracking-wide leading-none">TÀI</span>
+                        <span class="text-[8px] sm:text-[11px] font-bold text-[#2f1a06] mt-0.5 whitespace-nowrap">11–18 • 1:1</span>
+                    </button>
+                    <div class="burgundy-pill w-full rounded-full py-0.5 sm:py-1 px-1 sm:px-2 text-center overflow-hidden">
+                        <span id="pool-tai" class="text-[9px] sm:text-sm font-black text-amber-100 tabular-nums block truncate">0</span>
+                    </div>
+                    <div class="w-full text-center py-0.5 px-1 rounded-full bg-black/45 border border-yellow-300/45 text-[9px] sm:text-xs font-extrabold text-yellow-300 tabular-nums truncate">
+                        Cược: <span id="amount-tai">0</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center justify-center gap-1 sm:gap-2">
+                    <div id="plate-wrapper" class="center-arena">
+                        <div class="dice" id="dice-1"></div>
+                        <div class="dice" id="dice-2"></div>
+                        <div class="dice" id="dice-3"></div>
+                        <div id="bowl" class="bowl">
+                            <span id="phase-label" class="text-[8px] sm:text-[10px] font-extrabold text-amber-300/90 uppercase tracking-wider leading-none mb-0.5">Đang cược</span>
+                            <div id="countdown-display" class="font-casino text-4xl sm:text-7xl font-black gold-text leading-none tabular-nums">60</div>
+                            <span id="bowl-hint" class="hidden sm:block text-[10px] font-semibold text-amber-200/80 mt-1 text-center px-3">Tự động lắc khi hết giờ</span>
+                        </div>
+                    </div>
+                    <div id="result-badge" class="min-h-[20px] sm:h-7 flex items-center justify-center text-center">
+                        <span class="px-2 sm:px-3.5 py-0.5 rounded-full bg-black/65 border border-amber-400/45 text-[9px] sm:text-[11px] font-bold text-amber-200 whitespace-nowrap">Online 60s</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center gap-1 sm:gap-2 w-full min-w-0">
+                    <div class="flex items-center gap-1 px-2 sm:px-3 py-0.5 rounded-full bg-black/60 border border-amber-400/45 text-[9px] sm:text-xs font-bold text-amber-100">
+                        <i class="fa-solid fa-users text-yellow-400 text-[9px] sm:text-[11px]"></i><span id="players-xiu" class="tabular-nums">0</span>
+                    </div>
+                    <button id="bet-xiu" onclick="openBetPanel('xiu')" class="side-card w-full rounded-2xl sm:rounded-3xl py-2.5 sm:py-5 px-1 sm:px-3 flex flex-col items-center justify-center cursor-pointer">
+                        <span class="font-casino text-2xl sm:text-5xl font-black gold-text tracking-wide leading-none">XỈU</span>
+                        <span class="text-[8px] sm:text-[11px] font-bold text-[#2f1a06] mt-0.5 whitespace-nowrap">3–10 • 1:1</span>
+                    </button>
+                    <div class="burgundy-pill w-full rounded-full py-0.5 sm:py-1 px-1 sm:px-2 text-center overflow-hidden">
+                        <span id="pool-xiu" class="text-[9px] sm:text-sm font-black text-amber-100 tabular-nums block truncate">0</span>
+                    </div>
+                    <div class="w-full text-center py-0.5 px-1 rounded-full bg-black/45 border border-yellow-300/45 text-[9px] sm:text-xs font-extrabold text-yellow-300 tabular-nums truncate">
+                        Cược: <span id="amount-xiu">0</span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="squeeze-panel" class="hidden items-center justify-center bg-black/60 border-2 border-amber-400/70 rounded-xl px-3 py-2 text-center w-full">
+                <span class="text-[11px] sm:text-xs font-extrabold text-amber-200">👆 Kéo nắp bát ra ngoài theo mọi hướng để mở</span>
+            </section>
+
+            <section id="bet-control-panel" class="hidden w-full max-w-[310px] mx-auto bg-black/85 border-2 border-amber-400/60 rounded-xl p-2.5 flex-col gap-1.5 shadow-xl">
+                <div class="flex items-center justify-between gap-1.5">
+                    <span id="bet-target-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-yellow-400 text-[#1d0e04] whitespace-nowrap">ĐẶT CƯỢC TÀI</span>
+                    <span class="text-[10px] font-semibold text-amber-200/85 truncate">Dư: <b id="panel-balance" class="text-yellow-300">0</b></span>
+                </div>
+                <div class="flex items-center gap-1">
+                    <input id="bet-amount-input" type="text" inputmode="numeric" placeholder="0" class="flex-1 min-w-0 bg-[#140b04] border border-amber-400/70 outline-none rounded-lg px-2.5 py-1 text-right text-sm font-black text-yellow-300 tabular-nums">
+                    <button type="button" onclick="setAllInBet()" class="px-3 py-1 rounded-lg bg-gradient-to-b from-amber-400 to-amber-700 border border-yellow-200 text-[#1d0e04] font-black text-[11px] uppercase">ALL</button>
+                </div>
+                <div class="grid grid-cols-4 gap-1">
+                    <button type="button" onclick="addPendingChip(1000)" class="chip-btn py-1.5 rounded-lg bg-gradient-to-b from-blue-500 to-blue-900 text-white font-black text-[10px]">1K</button>
+                    <button type="button" onclick="addPendingChip(10000)" class="chip-btn py-1.5 rounded-lg bg-gradient-to-b from-purple-500 to-purple-900 text-white font-black text-[10px]">10K</button>
+                    <button type="button" onclick="addPendingChip(50000)" class="chip-btn py-1.5 rounded-lg bg-gradient-to-b from-orange-500 to-amber-900 text-white font-black text-[10px]">50K</button>
+                    <button type="button" onclick="addPendingChip(100000)" class="chip-btn py-1.5 rounded-lg bg-gradient-to-b from-emerald-500 to-emerald-900 text-white font-black text-[10px]">100K</button>
+                    <button type="button" onclick="addPendingChip(500000)" class="chip-btn py-1.5 rounded-lg bg-gradient-to-b from-cyan-500 to-cyan-900 text-white font-black text-[10px]">500K</button>
+                    <button type="button" onclick="addPendingChip(5000000)" class="chip-btn py-1.5 rounded-lg bg-gradient-to-b from-indigo-500 to-indigo-900 text-white font-black text-[10px]">5M</button>
+                    <button type="button" onclick="addPendingChip(10000000)" class="chip-btn py-1.5 rounded-lg bg-gradient-to-b from-red-500 to-red-900 text-white font-black text-[10px]">10M</button>
+                    <button type="button" onclick="addPendingChip(50000000)" class="chip-btn py-1.5 rounded-lg bg-gradient-to-b from-amber-500 to-yellow-900 text-white font-black text-[10px]">50M</button>
+                </div>
+                <div class="flex items-center justify-end gap-1.5 pt-0.5">
+                    <button type="button" onclick="cancelBetPanel()" class="flex-1 py-1.5 rounded-lg bg-gradient-to-b from-red-700 to-red-950 border border-red-300/70 text-white font-black text-[11px] uppercase"><i class="fa-solid fa-xmark mr-1"></i>HUỶ</button>
+                    <button type="button" onclick="confirmBet()" class="flex-[1.4] py-1.5 rounded-lg bg-gradient-to-b from-yellow-300 via-amber-500 to-yellow-700 border border-yellow-100 text-[#1d0e04] font-black text-[11px] uppercase"><i class="fa-solid fa-check mr-1"></i>ĐẶT CƯỢC</button>
+                </div>
+            </section>
+
+            <footer class="w-full overflow-hidden flex items-center gap-2 pt-0.5">
+                <button onclick="openModal('history-modal')" class="bead-bar flex-1 w-full overflow-hidden rounded-full px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center cursor-pointer hover:border-yellow-300/80 transition min-w-0">
+                    <div id="bead-road" class="w-full flex items-center justify-end gap-1.5 overflow-x-auto custom-scroll min-h-[18px]"></div>
+                </button>
+                <button id="btn-squeeze-toggle" onclick="toggleSqueezeMode()" class="bronze-icon-btn active w-9 h-9 sm:w-10 sm:h-10 rounded-full flex-shrink-0 flex items-center justify-center text-sm sm:text-base"><i class="fa-solid fa-hand"></i></button>
+            </footer>
+        </div>
+    </main>
+
+    <div id="kids-menu-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-3">
+        <div class="w-full max-w-sm taixiu-board p-1.5">
+            <div class="board-inner p-4 flex flex-col gap-2 max-h-[90vh] overflow-y-auto custom-scroll">
+                <div class="flex items-center justify-between border-b border-amber-400/35 pb-2">
+                    <h2 class="font-casino text-xl font-black gold-text"><i class="fa-solid fa-gamepad mr-2 text-yellow-300"></i>MENU</h2>
+                    <button onclick="closeModal('kids-menu-modal')" class="bronze-icon-btn w-9 h-9 rounded-full flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <button onclick="toggleSound()" class="w-full py-2.5 px-4 rounded-2xl bg-[#2a1708] border-2 border-amber-400/70 text-amber-100 font-extrabold text-sm flex items-center justify-between">
+                    <span><i class="fa-solid fa-volume-high text-yellow-400 w-6"></i>Âm thanh</span>
+                    <span id="menu-sound-status" class="px-3 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-black">ĐANG BẬT</span>
+                </button>
+                <button onclick="toggleSqueezeMode()" class="w-full py-2.5 px-4 rounded-2xl bg-[#2a1708] border-2 border-amber-400/70 text-amber-100 font-extrabold text-sm flex items-center justify-between">
+                    <span><i class="fa-solid fa-hand text-yellow-400 w-6"></i>Nặn bát</span>
+                    <span id="menu-squeeze-status" class="px-3 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-black">ĐANG BẬT</span>
+                </button>
+                <button id="menu-ai-predict-btn" onclick="toggleAiPredictWidget()" class="w-full py-2.5 px-4 rounded-2xl bg-slate-900 border-2 border-cyan-400/70 text-amber-100 font-extrabold text-sm flex items-center justify-between">
+                    <span><i class="fa-solid fa-robot text-cyan-300 w-6"></i>AI Đoán</span>
+                    <span id="menu-ai-status" class="px-3 py-0.5 rounded-full bg-red-700 text-white text-xs font-black">ĐANG TẮT</span>
+                </button>
+                <button id="menu-crown-hub-btn" onclick="closeModal('kids-menu-modal'); openAdminCrownPanel();" class="hidden w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-700 text-[#1d0e04] font-black text-sm items-center justify-between">
+                    <span><i class="fa-solid fa-crown mr-1"></i>Vương miện Admin</span>
+                    <span id="menu-crown-ticket-badge" class="hidden px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black">0</span>
+                </button>
+                <button onclick="closeModal('kids-menu-modal'); openModal('history-modal'); switchHistoryTab('chart');" class="w-full py-2.5 px-4 rounded-2xl bg-purple-950 border-2 border-purple-300/70 text-white font-extrabold text-sm flex items-center justify-center gap-2"><i class="fa-solid fa-chart-line text-yellow-300"></i>Soi cầu</button>
+                <button onclick="closeModal('kids-menu-modal'); openBetHistoryModal();" class="w-full py-2.5 px-4 rounded-2xl bg-emerald-950 border-2 border-emerald-300/70 text-white font-extrabold text-sm flex items-center justify-center gap-2"><i class="fa-solid fa-receipt text-yellow-300"></i>Lịch sử cược</button>
+                <button onclick="closeModal('kids-menu-modal'); openChatModal();" class="w-full py-2.5 px-4 rounded-2xl bg-amber-950 border-2 border-yellow-300/70 text-white font-extrabold text-sm flex items-center justify-center gap-2"><i class="fa-solid fa-comments text-yellow-300"></i>Chat SV</button>
+                <button id="menu-change-pw-btn" onclick="closeModal('kids-menu-modal'); openChangePasswordModal();" class="hidden w-full py-2.5 px-4 rounded-2xl bg-indigo-950 border-2 border-indigo-300/75 text-white font-extrabold text-sm items-center justify-center gap-2"><i class="fa-solid fa-key text-yellow-300"></i>Đổi mật khẩu</button>
+                <button id="menu-redeem-code-btn" onclick="closeModal('kids-menu-modal'); openRedeemCodeModal();" class="hidden w-full py-2.5 px-4 rounded-2xl bg-amber-900 border-2 border-yellow-300/80 text-white font-extrabold text-sm items-center justify-center gap-2"><i class="fa-solid fa-gift text-yellow-300"></i>Nhập mã</button>
+                <button id="menu-checkin-btn" onclick="closeModal('kids-menu-modal'); openCheckinModal();" class="hidden w-full py-2.5 px-4 rounded-2xl bg-amber-600 text-[#1d0e04] font-black text-sm items-center justify-between"><span><i class="fa-solid fa-calendar-check mr-1"></i>Điểm danh 30 ngày</span><span id="menu-checkin-badge" class="hidden px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black">NHẬN</span></button>
+                <button id="menu-create-ticket-btn" onclick="closeModal('kids-menu-modal'); openCreateTicketModal();" class="hidden w-full py-2.5 px-4 rounded-2xl bg-cyan-950 border-2 border-cyan-300/70 text-white font-extrabold text-sm items-center justify-center gap-2"><i class="fa-solid fa-ticket text-yellow-300"></i>Tạo Ticket nạp tiền</button>
+                <button id="menu-create-withdraw-btn" onclick="closeModal('kids-menu-modal'); openCreateWithdrawModal();" class="hidden w-full py-2.5 px-4 rounded-2xl bg-teal-950 border-2 border-emerald-300/70 text-white font-extrabold text-sm items-center justify-center gap-2"><i class="fa-solid fa-money-bill-transfer text-yellow-300"></i>Rút tiền</button>
+                <button id="menu-vuot-link-btn" onclick="closeModal('kids-menu-modal'); toggleVuotLinkPanel(true);" class="hidden w-full py-2.5 px-4 rounded-2xl bg-orange-950 border-2 border-yellow-300/80 text-white font-extrabold text-sm items-center justify-center gap-2"><i class="fa-solid fa-link text-yellow-300"></i>Vượt link</button>
+                <button id="menu-auth-btn" onclick="handleMenuAuthAction()" class="w-full py-2.5 px-4 rounded-2xl bg-red-950 border-2 border-red-400/70 text-white font-extrabold text-sm flex items-center justify-center gap-2">Đăng xuất</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm items-center justify-center p-3">
+        <div class="w-full max-w-xs sm:max-w-sm taixiu-board p-1.5">
+            <div class="board-inner p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between border-b border-amber-400/35 pb-2">
+                    <h2 class="font-casino text-lg font-black gold-text">TÀI KHOẢN ONLINE</h2>
+                    <button onclick="closeModal('auth-modal')" class="bronze-icon-btn w-8 h-8 rounded-full flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="grid grid-cols-2 gap-1 bg-black/60 border border-amber-400/40 rounded-full p-1 text-xs font-black">
+                    <button id="auth-tab-login" onclick="switchAuthTab('login')" class="py-1.5 rounded-full bg-gradient-to-b from-yellow-300 to-amber-600 text-[#1d0e04]">Đăng nhập</button>
+                    <button id="auth-tab-register" onclick="switchAuthTab('register')" class="py-1.5 rounded-full text-amber-200">Đăng ký (+2K)</button>
+                </div>
+                <form id="login-form" onsubmit="handleLogin(event)" class="flex flex-col gap-2.5">
+                    <input id="login-username" type="text" placeholder="Tên đăng nhập" class="w-full bg-[#140b04] border border-amber-400/60 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-amber-50 outline-none">
+                    <div class="relative">
+                        <input id="login-password" type="password" placeholder="Mật khẩu" class="w-full bg-[#140b04] border border-amber-400/60 rounded-xl pl-3 pr-10 py-2 text-xs sm:text-sm font-bold text-amber-50 outline-none">
+                        <button type="button" onclick="togglePasswordField('login-password', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-amber-300 hover:text-yellow-200"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-b from-yellow-300 via-amber-500 to-yellow-700 text-[#1d0e04] font-black text-xs sm:text-sm uppercase">Đăng nhập ngay</button>
+                </form>
+                <form id="register-form" onsubmit="handleRegister(event)" class="hidden flex-col gap-2.5">
+                    <input id="register-username" type="text" placeholder="Tên đăng nhập (3–16 ký tự)" class="w-full bg-[#140b04] border border-amber-400/60 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-amber-50 outline-none">
+                    <div class="relative">
+                        <input id="register-password" type="password" placeholder="Mật khẩu (tối thiểu 4 ký tự)" class="w-full bg-[#140b04] border border-amber-400/60 rounded-xl pl-3 pr-10 py-2 text-xs sm:text-sm font-bold text-amber-50 outline-none">
+                        <button type="button" onclick="togglePasswordField('register-password', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-amber-300 hover:text-yellow-200"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                    <div class="relative">
+                        <input id="register-confirm" type="password" placeholder="Nhập lại mật khẩu" class="w-full bg-[#140b04] border border-amber-400/60 rounded-xl pl-3 pr-10 py-2 text-xs sm:text-sm font-bold text-amber-50 outline-none">
+                        <button type="button" onclick="togglePasswordField('register-confirm', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-amber-300 hover:text-yellow-200"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-b from-yellow-300 via-amber-500 to-yellow-700 text-[#1d0e04] font-black text-xs sm:text-sm uppercase">Đăng ký &amp; Nhận 2K</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="change-password-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm items-center justify-center p-3">
+        <div class="w-full max-w-xs sm:max-w-sm taixiu-board p-1.5">
+            <div class="board-inner p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between border-b border-amber-400/35 pb-2">
+                    <h2 class="font-casino text-lg font-black gold-text"><i class="fa-solid fa-key mr-1.5 text-yellow-300"></i>ĐỔI MẬT KHẨU</h2>
+                    <button onclick="closeModal('change-password-modal')" class="bronze-icon-btn w-8 h-8 rounded-full flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <form onsubmit="handleChangePassword(event)" class="flex flex-col gap-2.5">
+                    <div class="relative">
+                        <input id="cp-old" type="password" placeholder="1. Nhập mật khẩu hiện tại" class="w-full bg-[#140b04] border border-amber-400/60 rounded-xl pl-3 pr-10 py-2 text-xs sm:text-sm font-bold text-amber-50 outline-none">
+                        <button type="button" onclick="togglePasswordField('cp-old', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-amber-300"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                    <div class="relative">
+                        <input id="cp-new" type="password" placeholder="2. Nhập mật khẩu mới" class="w-full bg-[#140b04] border border-amber-400/60 rounded-xl pl-3 pr-10 py-2 text-xs sm:text-sm font-bold text-amber-50 outline-none">
+                        <button type="button" onclick="togglePasswordField('cp-new', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-amber-300"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                    <div class="relative">
+                        <input id="cp-confirm" type="password" placeholder="3. Nhập lại mật khẩu mới" class="w-full bg-[#140b04] border border-amber-400/60 rounded-xl pl-3 pr-10 py-2 text-xs sm:text-sm font-bold text-amber-50 outline-none">
+                        <button type="button" onclick="togglePasswordField('cp-confirm', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-amber-300"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-b from-yellow-300 via-amber-500 to-yellow-700 text-[#1d0e04] font-black text-xs sm:text-sm uppercase">Xác nhận đổi</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="history-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-2 sm:p-4">
+        <div class="w-full max-w-2xl soicau-modal-box p-3 sm:p-4 flex flex-col gap-2.5 max-h-[92vh]">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-400/35 pb-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="font-casino text-base sm:text-xl font-black gold-text">Lịch Sử Phiên</h2>
+                    <div class="flex items-center bg-black/50 border border-amber-400/35 rounded-full p-0.5 text-[10px] sm:text-xs font-bold">
+                        <button id="tab-btn-chart" onclick="switchHistoryTab('chart')" class="px-2.5 py-1 rounded-full bg-amber-500 text-[#1d0e04]">Soi cầu</button>
+                        <button id="tab-btn-list" onclick="switchHistoryTab('list')" class="px-2.5 py-1 rounded-full text-amber-200">Danh sách phiên</button>
+                        <button id="tab-btn-bets" onclick="switchHistoryTab('bets')" class="px-2.5 py-1 rounded-full text-amber-200">Lịch sử cược</button>
+                    </div>
+                </div>
+                <button onclick="closeModal('history-modal')" class="bronze-icon-btn w-8 h-8 rounded-full flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="flex flex-col gap-1 px-3 py-2 rounded-xl bg-black/55 border border-amber-400/30 text-xs font-bold">
+                <div id="latest-session-info" class="text-amber-100">Phiên gần nhất: <span class="text-yellow-300">Chưa có phiên</span></div>
+                <div class="flex items-center gap-4 text-[11px] font-extrabold">
+                    <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bead-tai"></span> TÀI: <b id="stat-tai" class="text-yellow-300">0</b></span>
+                    <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bead-xiu"></span> XỈU: <b id="stat-xiu" class="text-white">0</b></span>
+                </div>
+            </div>
+
+            <div id="history-view-chart" class="flex flex-col gap-2.5 overflow-y-hidden">
+                <div class="rounded-xl bg-[#12091a]/90 border border-amber-400/35 p-2.5">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-amber-200 mb-1.5">
+                        <span>Biểu đồ Tổng điểm (3 – 18)</span>
+                        <span class="text-[10px]">● Đen: Tài | ○ Trắng: Xỉu</span>
+                    </div>
+                    <svg id="sum-line-chart" viewBox="0 0 600 180" class="w-full h-auto block"></svg>
+                </div>
+                <div class="rounded-xl bg-[#12091a]/90 border border-amber-400/35 p-2.5">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-amber-200 mb-1.5">
+                        <span>Biểu đồ 3 Xí Ngầu (1 – 6)</span>
+                        <span class="text-[10px]">Bấm nút để bật/tắt</span>
+                    </div>
+                    <svg id="dice-line-chart" viewBox="0 0 600 150" class="w-full h-auto block"></svg>
+                    <div class="grid grid-cols-2 gap-2 mt-2.5">
+                        <button id="toggle-dice-0" onclick="toggleDiceLine(0)" class="dice-toggle-pill py-2 rounded-full bg-gradient-to-b from-purple-500 to-purple-900 text-white text-[10px] sm:text-xs font-black uppercase flex items-center justify-center gap-1.5"><i class="fa-solid fa-circle-check"></i>XÍ NGẦU 1 (TÍM)</button>
+                        <button id="toggle-dice-1" onclick="toggleDiceLine(1)" class="dice-toggle-pill py-2 rounded-full bg-gradient-to-b from-yellow-400 to-amber-700 text-[#1d0e04] text-[10px] sm:text-xs font-black uppercase flex items-center justify-center gap-1.5"><i class="fa-solid fa-circle-check"></i>XÍ NGẦU 2 (VÀNG)</button>
+                        <button id="toggle-dice-2" onclick="toggleDiceLine(2)" class="dice-toggle-pill col-span-2 py-2 rounded-full bg-gradient-to-b from-red-500 to-red-900 text-white text-[10px] sm:text-xs font-black uppercase flex items-center justify-center gap-1.5"><i class="fa-solid fa-circle-check"></i>XÍ NGẦU 3 (ĐỎ)</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="history-view-list" class="hidden overflow-y-auto custom-scroll rounded-xl border border-amber-400/30 max-h-72">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead class="bg-black/80 text-amber-200 sticky top-0 text-[10px]">
+                        <tr><th class="px-3 py-2">Phiên</th><th class="px-3 py-2 text-center">Xúc xắc</th><th class="px-3 py-2 text-center">Tổng</th><th class="px-3 py-2 text-right">Kết quả</th></tr>
+                    </thead>
+                    <tbody id="history-table-body" class="divide-y divide-amber-200/10 bg-black/35"></tbody>
+                </table>
+            </div>
+
+            <div id="history-view-bets" class="hidden flex-col gap-2">
+                <div class="grid grid-cols-3 gap-1.5 text-center text-xs font-extrabold">
+                    <div class="rounded-xl bg-emerald-950/75 border border-emerald-400/45 py-1.5">Thắng: <span id="bet-stat-wins" class="text-emerald-300">0</span></div>
+                    <div class="rounded-xl bg-red-950/75 border border-red-400/45 py-1.5">Thua: <span id="bet-stat-losses" class="text-red-300">0</span></div>
+                    <div class="rounded-xl bg-black/65 border border-amber-400/45 py-1.5">Lời/Lỗ: <span id="bet-stat-profit" class="text-yellow-300">0</span></div>
+                </div>
+                <div class="overflow-y-auto custom-scroll rounded-xl border border-amber-400/30 max-h-60">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-black/80 text-amber-200 sticky top-0 text-[10px]">
+                            <tr><th class="px-2 py-2">Phiên</th><th class="px-2 py-2 text-center">Cửa/Cược</th><th class="px-2 py-2 text-center">Kết quả</th><th class="px-2 py-2 text-right">Lãi/Lỗ</th></tr>
+                        </thead>
+                        <tbody id="bet-history-table-body" class="divide-y divide-amber-200/10 bg-black/35"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="chat-modal" class="hidden fixed bottom-3 right-3 z-40 w-[235px] sm:w-[260px] flex-col taixiu-board p-1 shadow-2xl">
+        <div class="board-inner p-2 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between border-b border-amber-400/35 pb-1">
+                <span class="font-casino text-xs font-black gold-text"><i class="fa-solid fa-comments mr-1"></i>CHAT SV</span>
+                <button onclick="closeModal('chat-modal')" class="bronze-icon-btn w-6 h-6 rounded-full flex items-center justify-center text-[10px] text-red-300"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="chat-messages" class="h-[150px] overflow-y-auto custom-scroll flex flex-col gap-1.5 pr-0.5"></div>
+            <form onsubmit="handleSendChat(event)" class="flex items-center gap-1 pt-1 border-t border-amber-400/25">
+                <input id="chat-input" type="text" maxlength="160" placeholder="Nhắn tin..." class="flex-1 min-w-0 bg-[#140b04] border border-amber-400/70 rounded-lg px-2 py-1 text-[11px] text-amber-50 outline-none">
+                <button type="submit" class="px-2.5 py-1 rounded-lg bg-gradient-to-b from-yellow-300 to-amber-600 text-[#1d0e04] font-black text-[10px]"><i class="fa-solid fa-paper-plane"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <div id="admin-crown-panel" class="hidden fixed top-14 right-3 z-50 w-[250px] taixiu-board p-1 shadow-2xl">
+        <div class="board-inner p-2.5 flex flex-col gap-2 max-h-[82vh] overflow-y-auto custom-scroll">
+            <div class="flex items-center justify-between border-b border-amber-400/35 pb-1.5">
+                <span class="font-casino text-xs font-black gold-text"><i class="fa-solid fa-crown mr-1 text-yellow-300"></i>VƯƠNG MIỆN ADMIN</span>
+                <button onclick="closeAdminCrownPanel()" class="bronze-icon-btn w-6 h-6 rounded-full flex items-center justify-center text-[10px] text-red-300"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+                <button onclick="setForcedOutcome('tai')" class="py-1.5 rounded-lg bg-black text-yellow-300 border border-yellow-300 text-[10px] font-black uppercase">Ép TÀI</button>
+                <button onclick="setForcedOutcome('xiu')" class="py-1.5 rounded-lg bg-white text-[#1d0e04] border border-amber-500 text-[10px] font-black uppercase">Ép XỈU</button>
+            </div>
+            <button onclick="toggleAiServerEnabled()" class="w-full py-1.5 rounded-lg bg-cyan-900 border border-cyan-300 text-white text-[10px] font-black uppercase">Bật/Tắt AI Toàn SV</button>
+            <button onclick="closeAdminCrownPanel(); openAdminTopupModal();" class="w-full py-2 px-2.5 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-700 text-[#1d0e04] font-black text-[11px] text-left"><i class="fa-solid fa-coins mr-1.5"></i>Admin Nạp Tiền</button>
+            <button onclick="closeAdminCrownPanel(); openAdminUsersModal();" class="w-full py-2 px-2.5 rounded-xl bg-slate-800 border border-amber-300/70 text-amber-100 font-bold text-[11px] text-left"><i class="fa-solid fa-wallet mr-1.5"></i>Xem tiền tất cả TK</button>
+            <button onclick="closeAdminCrownPanel(); openAdminPasswordsModal();" class="w-full py-2 px-2.5 rounded-xl bg-purple-950 border border-purple-300/70 text-purple-100 font-bold text-[11px] text-left"><i class="fa-solid fa-key mr-1.5"></i>Quản lí MK</button>
+            <button onclick="closeAdminCrownPanel(); openAdminCreateCodeModal();" class="w-full py-2 px-2.5 rounded-xl bg-amber-800 border border-yellow-200/70 text-white font-bold text-[11px] text-left"><i class="fa-solid fa-gift mr-1.5"></i>Tạo mã Giftcode</button>
+            <button onclick="closeAdminCrownPanel(); openAdminLinksModal();" class="w-full py-2 px-2.5 rounded-xl bg-orange-900 border border-yellow-200/70 text-white font-bold text-[11px] text-left"><i class="fa-solid fa-link mr-1.5"></i>Tạo link nhiệm vụ</button>
+            <button onclick="closeAdminCrownPanel(); openCheckTicketModal();" class="w-full py-2 px-2.5 rounded-xl bg-rose-900 border border-amber-300/70 text-white font-bold text-[11px] text-left"><i class="fa-solid fa-clipboard-check mr-1.5"></i>Check Ticket</button>
+            <button onclick="closeAdminCrownPanel(); openCheckWithdrawModal();" class="w-full py-2 px-2.5 rounded-xl bg-emerald-900 border border-emerald-300/70 text-white font-bold text-[11px] text-left"><i class="fa-solid fa-money-bill-transfer mr-1.5"></i>Check Rút</button>
+        </div>
+    </div>
+
+    <div id="ai-predict-widget" class="hidden fixed bottom-20 left-3 z-40 w-[210px] taixiu-board p-1 shadow-2xl">
+        <div class="board-inner p-2 flex flex-col gap-1.5 text-center">
+            <div class="flex items-center justify-between border-b border-amber-400/35 pb-1">
+                <span class="font-casino text-[10px] font-black gold-text"><i class="fa-solid fa-robot mr-1 text-cyan-300"></i>AI ĐOÁN</span>
+                <button onclick="toggleAiPredictWidget(false)" class="bronze-icon-btn w-5 h-5 rounded-full flex items-center justify-center text-[10px] text-red-300"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="ai-predict-outcome-badge" class="py-1 rounded-lg font-casino text-lg font-black bg-black text-yellow-300 border border-yellow-300">TÀI</div>
+            <div id="ai-predict-reason" class="text-[9px] text-amber-100">Đang phân tích...</div>
+            <div class="flex justify-between text-[9px] font-black">
+                <span class="text-emerald-300">Thắng: <b id="ai-stat-wins">0</b></span>
+                <span class="text-red-300">Thua: <b id="ai-stat-losses">0</b></span>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-topup-modal" class="hidden fixed inset-0 z-50 bg-black/85 items-center justify-center p-3">
+        <div class="w-full max-w-sm taixiu-board p-1.5"><div class="board-inner p-4 flex flex-col gap-2.5">
+            <div class="flex justify-between items-center border-b border-amber-400/35 pb-2"><h3 class="font-casino font-black gold-text">NẠP TIỀN</h3><button onclick="closeModal('admin-topup-modal')" class="bronze-icon-btn w-8 h-8 rounded-full"><i class="fa-solid fa-xmark"></i></button></div>
+            <select id="admin-user-select" class="bg-[#140b04] border border-amber-400/60 rounded-xl px-3 py-2 text-xs font-bold text-amber-50"></select>
+            <input id="admin-amount-input" type="number" min="1" placeholder="Số xu nạp" class="bg-[#140b04] border border-amber-400/60 rounded-xl px-3 py-2 text-sm font-black text-yellow-300">
+            <label class="flex items-center gap-2 text-xs font-bold"><input id="admin-announce-chat" type="checkbox" checked> Thông báo Chat SV</label>
+            <button onclick="submitAdminTopup()" class="py-2.5 rounded-xl bg-gradient-to-b from-yellow-300 to-amber-600 text-[#1d0e04] font-black text-xs uppercase">Xác nhận nạp</button>
+        </div></div>
+    </div>
+
+    <div id="admin-users-modal" class="hidden fixed inset-0 z-50 bg-black/85 items-center justify-center p-3">
+        <div class="w-full max-w-md taixiu-board p-1.5"><div class="board-inner p-4 flex flex-col gap-2.5 max-h-[85vh]">
+            <div class="flex justify-between items-center border-b border-amber-400/35 pb-2"><h3 class="font-casino font-black gold-text">TIỀN TẤT CẢ TK</h3><button onclick="closeModal('admin-users-modal')" class="bronze-icon-btn w-8 h-8 rounded-full"><i class="fa-solid fa-xmark"></i></button></div>
+            <label class="flex items-center gap-2 text-xs font-bold"><input id="admin-deduct-announce-chat" type="checkbox" checked> Thông báo trừ tiền Chat SV</label>
+            <div id="admin-users-list" class="flex flex-col gap-2 overflow-y-auto custom-scroll"></div>
+        </div></div>
+    </div>
+
+    <div id="admin-passwords-modal" class="hidden fixed inset-0 z-50 bg-black/85 items-center justify-center p-3">
+        <div class="w-full max-w-md taixiu-board p-1.5"><div class="board-inner p-4 flex flex-col gap-2.5 max-h-[85vh]">
+            <div class="flex justify-between items-center border-b border-amber-400/35 pb-2"><h3 class="font-casino font-black gold-text">QUẢN LÍ MK</h3><button onclick="closeModal('admin-passwords-modal')" class="bronze-icon-btn w-8 h-8 rounded-full"><i class="fa-solid fa-xmark"></i></button></div>
+            <div id="admin-passwords-list" class="flex flex-col gap-2 overflow-y-auto custom-scroll"></div>
+        </div></div>
+    </div>
+
+    <div id="admin-create-code-modal" class="hidden fixed inset-0 z-50 bg-black/85 items-center justify-center p-3">
+        <div class="w-full max-w-sm taixiu-board p-1.5"><div class="board-inner p-4 flex flex-col gap-2.5">
+            <div class="flex justify-between items-center border-b border-amber-400/35 pb-2"><h3 class="font-casino font-black gold-text">TẠO GIFTCODE</h3><button onclick="closeModal('admin-create-code-modal')" class="bronze-icon-btn w-8 h-8 rounded-full"><i class="fa-solid fa-xmark"></i></button></div>
+            <input id="giftcode-name-input" type="text" placeholder="Mã code" class="bg-[#140b04] border border-amber-400/60 rounded-xl px-3 py-2 text-xs font-black text-yellow-300 uppercase">
+            <input id="giftcode-amount-input" type="number" min="1" placeholder="Số xu" class="bg-[#140b04] border border-amber-400/60 rounded-xl px-3 py-2 text-xs font-black text-yellow-300">
+            <button onclick="submitCreateGiftcode()" class="py-2 rounded-xl bg-gradient-to-b from-yellow-300 to-amber-600 text-[#1d0e04] font-black text-xs uppercase">Tạo mã</button>
+            <div id="giftcode-history-list" class="flex flex-col gap-1.5 max-h-48 overflow-y-auto custom-scroll"></div>
+        </div></div>
+    </div>
+
+    <div id="redeem-code-modal" class="hidden fixed inset-0 z-50 bg-black/85 items-center justify-center p-3">
+        <div class="w-full max-w-sm taixiu-board p-1.5"><div class="board-inner p-4 flex flex-col gap-2.5">
+            <div class="flex justify-between items-center border-b border-amber-400/35 pb-2"><h3 class="font-casino font-black gold-text">NHẬP MÃ</h3><button onclick="closeModal('redeem-code-modal')" class="bronze-icon-btn w-8 h-8 rounded-full"><i class="fa-solid fa-xmark"></i></button></div>
+            <input id="redeem-code-input" type="text" placeholder="Nhập mã code" class="bg-[#140b04] border border-amber-400/60 rounded-xl px-3 py-2 text-xs font-black text-yellow-300 uppercase">
+            <button onclick="submitRedeemGiftcode()" class="py-2 rounded-xl bg-gradient-to-b from-yellow-300 to-amber-600 text-[#1d0e04] font-black text-xs uppercase">Nhận xu</button>
+        </div></div>
+    </div>
+
+    <div id="create-ticket-modal" class="hidden fixed inset-0 z-50 bg-black/85 items-center justify-center p-3">
+        <div class="w-full max-w-sm taixiu-board p-1.5"><div class="board-inner p-4 flex flex-col gap-2.5">
+            <div class="flex justify-between items-center border-b border-amber-400/35 pb-2"><h3 class="font-casino font-black gold-text">TẠO TICKET NẠP</h3><button onclick="closeModal('create-ticket-modal')" class="bronze-icon-btn w-8 h-8 rounded-full"><i class="fa-solid fa-xmark"></i></button></div>
+            <input id="ticket-amount-input" type="number" min="1" max="2000" placeholder="Tối đa 2000" class="bg-[#140b04] border border-amber-400/60 rounded-xl px-3 py-2 text-sm font-black text-yellow-300">
+            <button onclick="submitCreateTicket()" class="py-2 rounded-xl bg-gradient-to-b from-yellow-300 to-amber-600 text-[#1d0e04] font-black text-xs uppercase">Gửi Ticket</button>
+        </div></div>
+    </div>
+
+    <div id="check-ticket-modal" class="hidden fixed inset-0 z-50 bg-black/85 items-center justify-center p-3">
+        <div class="w-full max-w-md taixiu-board p-1.5"><div class="board-inner p-4 flex flex-col gap-2.5 max-h-[85vh]">
+            <div class="flex justify-between items-center border-b border-amber-400/35 pb-2"><h3 class="font-casino font-black gold-text">CHECK TICKET</h3><button onclick="closeModal('check-ticket-modal')" class="bronze-icon-btn w-8 h-8 rounded-full"><i class="fa-solid fa-xmark"></i></button></div>
+            <div id="ticket-list-container" class="flex flex-col gap-2 overflow-y-auto custom-scroll"></div>
+        </div></div>
+    </div>
+
+    <div id="create-withdraw-modal" class="hidden fixed inset-0 z-50 bg-black/85 items-center justify-center p-3">
+        <div class="w-full max-w-sm taixiu-board p-1.5"><div class="board-inner p-4 flex flex-col gap-2.5">
+            <div class="flex justify-between items-center border-b border-amber-400/35 pb-2"><h3 class="font-casino font-black gold-text">RÚT TIỀN (20K)</h3><button onclick="closeModal('create-withdraw-modal')" class="bronze-icon-btn w-8 h-8 rounded-full"><i class="fa-solid fa-xmark"></i></button></div>
+            <input id="withdraw-bank-input" type="text" placeholder="1. Tên ngân hàng" class="bg-[#140b04] border border-amber-400/60 rounded-xl px-3 py-2 text-xs font-bold text-amber-50">
+            <input id="withdraw-account-input" type="text" placeholder="2. Số TK (>= 9 số)" class="bg-[#140b04] border border-amber-400/60 rounded-xl px-3 py-2 text-xs font-bold text-amber-50">
+            <input id="withdraw-amount-input" type="number" value="20000" min="20000" max="20000" class="bg-[#140b04] border border-amber-400/60 rounded-xl px-3 py-2 text-sm font-black text-yellow-300">
+            <button onclick="submitCreateWithdraw()" class="py-2 rounded-xl bg-gradient-to-b from-emerald-400 to-teal-800 text-white font-black text-xs uppercase">Gửi rút tiền</button>
+        </div></div>
+    </div>
+
+    <div id="check-withdraw-modal" class="hidden fixed inset-0 z-50 bg-black/85 items-center justify-center p-3">
+        <div class="w-full max-w-md taixiu-board p-1.5"><div class="board-inner p-4 flex flex-col gap-2.5 max-h-[85vh]">
+            <div class="flex justify-between items-center border-b border-amber-400/35 pb-2"><h3 class="font-casino font-black gold-text">CHECK RÚT</h3><button onclick="closeModal('check-withdraw-modal')" class="bronze-icon-btn w-8 h-8 rounded-full"><i class="fa-solid fa-xmark"></i></button></div>
+            <div id="withdraw-list-container" class="flex flex-col gap-2 overflow-y-auto custom-scroll"></div>
+        </div></div>
+    </div>
+
+    <div id="admin-links-modal" class="hidden fixed inset-0 z-50 bg-black/85 items-center justify-center p-3">
+        <div class="w-full max-w-md taixiu-board p-1.5"><div class="board-inner p-4 flex flex-col gap-2.5 max-h-[85vh]">
+            <div class="flex justify-between items-center border-b border-amber-400/35 pb-2"><h3 class="font-casino font-black gold-text">TẠO LINK</h3><button onclick="closeModal('admin-links-modal')" class="bronze-icon-btn w-8 h-8 rounded-full"><i class="fa-solid fa-xmark"></i></button></div>
+            <input id="admin-link-url-input" type="text" placeholder="1. Nhập link" class="bg-[#140b04] border border-amber-400/60 rounded-xl px-3 py-2 text-xs font-bold text-amber-50">
+            <input id="admin-link-reward-input" type="number" min="1" placeholder="2. Số tiền thưởng" class="bg-[#140b04] border border-amber-400/60 rounded-xl px-3 py-2 text-xs font-black text-yellow-300">
+            <button onclick="submitCreateLink()" class="py-2 rounded-xl bg-gradient-to-b from-yellow-300 to-amber-600 text-[#1d0e04] font-black text-xs uppercase">Tạo Link</button>
+            <div id="admin-link-task-list" class="flex flex-col gap-1.5 max-h-40 overflow-y-auto custom-scroll"></div>
+            <div id="admin-link-submission-list" class="flex flex-col gap-1.5 max-h-40 overflow-y-auto custom-scroll"></div>
+        </div></div>
+    </div>
+
+    <div id="vuot-link-panel" class="hidden fixed top-20 left-3 z-40 w-[270px] taixiu-board p-1 shadow-2xl">
+        <div class="board-inner p-2.5 flex flex-col gap-2 max-h-[70vh]">
+            <div class="flex justify-between items-center border-b border-amber-400/35 pb-1"><span class="font-casino text-xs font-black gold-text">VƯỢT LINK</span><button onclick="toggleVuotLinkPanel(false)" class="bronze-icon-btn w-6 h-6 rounded-full text-[10px] text-red-300"><i class="fa-solid fa-xmark"></i></button></div>
+            <div id="vuot-link-list" class="flex flex-col gap-2 overflow-y-auto custom-scroll"></div>
+        </div>
+    </div>
+
+    <div id="checkin-modal" class="hidden fixed inset-0 z-50 bg-black/85 items-center justify-center p-3">
+        <div class="w-full max-w-md taixiu-board p-1.5"><div class="board-inner p-4 flex flex-col gap-2.5">
+            <div class="flex justify-between items-center border-b border-amber-400/35 pb-2"><h3 class="font-casino font-black gold-text">ĐIỂM DANH 30 NGÀY</h3><button onclick="closeModal('checkin-modal')" class="bronze-icon-btn w-8 h-8 rounded-full"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="flex justify-between text-xs font-bold"><span id="checkin-current-day">Ngày 1</span><span id="checkin-streak-badge" class="text-orange-300">Chuỗi: 0</span><span id="checkin-cycle-count" class="text-emerald-300">Chu kỳ: 0</span></div>
+            <div id="checkin-grid" class="grid grid-cols-6 gap-1.5 max-h-60 overflow-y-auto custom-scroll"></div>
+            <button id="checkin-claim-btn" onclick="sendWs({ type: 'daily_checkin' })" class="py-2.5 rounded-xl bg-gradient-to-b from-yellow-300 to-amber-600 text-[#1d0e04] font-black text-xs uppercase">Điểm danh ngay</button>
+        </div></div>
+    </div>
+
+    <script>
+        const TOKEN_KEY = 'taixiu_ws_token';
+        let ws = null;
+        let currentUser = null;
+        let balance = 0;
+        let bets = { tai: 0, xiu: 0 };
+        let betHistory = [];
+        let checkinState = { nextDay: 1, lastDate: '', lastCheckinDate: '', streak: 0, cycleCount: 0, history: [] };
+        let adminData = null;
+
+        let roundSnap = { sessionId: 1, phase: 'betting', timeLeft: 60, dice: [1,2,3], lastResult: null, players: {tai:0,xiu:0}, pools: {tai:0,xiu:0}, aiServerEnabled: true, aiPrediction: null, aiStats: {wins:0,losses:0} };
+        let historyList = [];
+        let chatList = [];
+        let linkTasks = [];
+        let activeSide = null;
+        let squeezeMode = true;
+        let soundEnabled = true;
+        let aiWidgetEnabled = false;
+        let crownPanelOpen = false;
+        let chatModalOpen = false;
+        let chatUnread = 0;
+        let diceLineVisible = [true, true, true];
+        let localBowlOpened = false;
+
+        function formatMoney(n) { return Math.floor(Number(n) || 0).toLocaleString('en-US'); }
+        function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+        function isAdminUser() { return !!currentUser && (currentUser.username === 'manh2010' || currentUser.role === 'admin'); }
+
+        function showToast(msg, kind = 'info') {
+            const box = document.getElementById('toast-container');
+            if (!box) return;
+            const cls = kind === 'win' ? 'bg-emerald-900 border-emerald-300 text-emerald-100' : kind === 'lose' ? 'bg-red-950 border-red-400 text-red-100' : 'bg-black/90 border-amber-400 text-yellow-200';
+            box.innerHTML = `<div class="toast-anim fixed top-2 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full border-2 text-xs font-extrabold ${cls}">${escapeHtml(msg)}</div>`;
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden'); el.classList.add('flex');
+            if (id === 'history-modal') renderHistoryModal();
+            if (id === 'chat-modal') { chatModalOpen = true; chatUnread = 0; renderChatUnread(); renderChat(); }
+            if (id === 'checkin-modal') renderCheckin();
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden'); el.classList.remove('flex');
+            if (id === 'chat-modal') chatModalOpen = false;
+        }
+        function togglePasswordField(inputId, btn) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const isPw = inp.type === 'password';
+            inp.type = isPw ? 'text' : 'password';
+            const icon = btn?.querySelector('i');
+            if (icon) icon.className = isPw ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+        }
+
+        function sendWs(payload) {
+            if (ws && ws.readyState === 1) ws.send(JSON.stringify(payload));
+            else showToast('Đang kết nối lại máy chủ...', 'lose');
+        }
+
+        function connectWs() {
+            const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            ws = new WebSocket(`${proto}//${location.host}`);
+            const pill = document.getElementById('online-status-pill');
+
+            ws.onopen = () => {
+                if (pill) pill.className = 'px-1.5 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-400/60 text-[8.5px] font-black text-emerald-300 whitespace-nowrap';
+                const token = localStorage.getItem(TOKEN_KEY) || '';
+                sendWs({ type: 'resume_session', token });
+            };
+            ws.onclose = () => {
+                if (pill) pill.className = 'px-1.5 py-0.5 rounded-full bg-red-950/90 border border-red-400/60 text-[8.5px] font-black text-red-300 whitespace-nowrap';
+                setTimeout(connectWs, 1500);
+            };
+            ws.onmessage = (ev) => {
+                let msg = null;
+                try { msg = JSON.parse(ev.data); } catch (e) { return; }
+                if (msg.type === 'auth_token') localStorage.setItem(TOKEN_KEY, msg.token || '');
+                if (msg.type === 'toast') showToast(msg.message, msg.kind);
+                if (msg.type === 'online_count') {
+                    const el = document.getElementById('online-count-display');
+                    if (el) el.textContent = msg.onlineCount || 1;
+                }
+                if (msg.type === 'public_state') {
+                    const prevPhase = roundSnap.phase;
+                    roundSnap = msg.round;
+                    historyList = msg.history || [];
+                    chatList = msg.chat || [];
+                    linkTasks = msg.linkTasks || [];
+                    if (roundSnap.phase === 'betting' && prevPhase !== 'betting') {
+                        localBowlOpened = false;
+                        const bowl = document.getElementById('bowl');
+                        if (bowl) { bowl.classList.remove('opened', 'dragging'); bowl.style.transform = 'translate3d(0,0,0)'; }
+                    }
+                    const oc = document.getElementById('online-count-display');
+                    if (oc) oc.textContent = msg.onlineCount || 1;
+                    renderBoard();
+                    renderBeadRoad();
+                    renderChat();
+                    renderVuotLink();
+                    if (!document.getElementById('history-modal').classList.contains('hidden')) renderHistoryModal();
+                }
+                if (msg.type === 'auth_state') {
+                    currentUser = msg.user;
+                    balance = currentUser ? Number(currentUser.balance) || 0 : 0;
+                    bets = currentUser ? currentUser.bets : { tai: 0, xiu: 0 };
+                    betHistory = currentUser ? currentUser.betHistory : [];
+                    checkinState = currentUser ? currentUser.checkin : checkinState;
+                    adminData = msg.admin;
+                    updateMenuVisibility();
+                    renderBoard();
+                    renderAdminViews();
+                    if (!currentUser) { switchAuthTab('login'); openModal('auth-modal'); }
+                }
+                if (msg.type === 'balance_update') {
+                    balance = Number(msg.balance) || 0;
+                    bets = msg.bets || { tai: 0, xiu: 0 };
+                    renderBoard();
+                }
+                if (msg.type === 'round_payout') {
+                    balance = Number(msg.balance) || 0;
+                    betHistory = msg.betHistory || betHistory;
+                    showToast(msg.isWin ? `THẮNG +${formatMoney(msg.profit)} xu!` : `Thua -${formatMoney(msg.betAmount)} xu`, msg.isWin ? 'win' : 'lose');
+                    renderBoard();
+                }
+                if (msg.type === 'admin_state') {
+                    adminData = msg.admin;
+                    renderAdminViews();
+                }
+            };
+        }
+
+        function getDiceSVG(val) {
+            const isRed = val === 1 || val === 4;
+            const cls = isRed ? 'dice-pip-red' : 'dice-pip-dark';
+            const r = val === 1 ? 14 : 9.5;
+            const maps = {1:[[50,50]],2:[[27,27],[73,73]],3:[[25,25],[50,50],[75,75]],4:[[27,27],[73,27],[27,73],[73,73]],5:[[25,25],[75,25],[50,50],[25,75],[75,75]],6:[[27,22],[73,22],[27,50],[73,50],[27,78],[73,78]]};
+            return `<svg viewBox="0 0 100 100">${(maps[val]||maps[1]).map(([cx,cy])=>`<circle cx="${cx}" cy="${cy}" r="${r}" class="${cls}"/>`).join('')}</svg>`;
+        }
+
+        function renderBoard() {
+            const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+            set('session-id-display', roundSnap.sessionId);
+            set('username-display', currentUser ? currentUser.username : 'Đăng nhập');
+            set('balance-display', formatMoney(balance));
+            set('panel-balance', formatMoney(balance));
+            set('players-tai', roundSnap.players?.tai || 0);
+            set('players-xiu', roundSnap.players?.xiu || 0);
+            set('pool-tai', formatMoney(roundSnap.pools?.tai || 0));
+            set('pool-xiu', formatMoney(roundSnap.pools?.xiu || 0));
+            set('amount-tai', formatMoney(bets.tai || 0));
+            set('amount-xiu', formatMoney(bets.xiu || 0));
+            set('countdown-display', roundSnap.phase === 'shaking' ? '🎲' : roundSnap.timeLeft);
+            set('phase-label', roundSnap.phase === 'betting' ? 'Đang cược' : roundSnap.phase === 'locked' ? 'Khóa cược' : roundSnap.phase === 'shaking' ? 'Đang lắc' : 'Kết quả');
+
+            const d = roundSnap.dice || [1,2,3];
+            for (let i = 0; i < 3; i++) {
+                const el = document.getElementById(`dice-${i+1}`);
+                if (el) el.innerHTML = getDiceSVG(d[i] || 1);
+            }
+            const plate = document.getElementById('plate-wrapper');
+            if (plate) plate.classList.toggle('shaking', roundSnap.phase === 'shaking');
+
+            const bowl = document.getElementById('bowl');
+            const sqPanel = document.getElementById('squeeze-panel');
+            if (bowl) {
+                if (roundSnap.phase === 'result') {
+                    if (squeezeMode && !localBowlOpened) {
+                        bowl.classList.remove('opened');
+                        if (sqPanel) { sqPanel.classList.remove('hidden'); sqPanel.classList.add('flex'); }
+                    } else {
+                        bowl.classList.add('opened');
+                        if (sqPanel) { sqPanel.classList.add('hidden'); sqPanel.classList.remove('flex'); }
+                    }
+                } else {
+                    bowl.classList.remove('opened');
+                    if (sqPanel) { sqPanel.classList.add('hidden'); sqPanel.classList.remove('flex'); }
+                }
+            }
+
+            const taiBtn = document.getElementById('bet-tai');
+            const xiuBtn = document.getElementById('bet-xiu');
+            taiBtn?.classList.remove('win-highlight');
+            xiuBtn?.classList.remove('win-highlight');
+            const badge = document.getElementById('result-badge');
+            if (roundSnap.phase === 'result' && roundSnap.lastResult) {
+                const lr = roundSnap.lastResult;
+                (lr.outcome === 'tai' ? taiBtn : xiuBtn)?.classList.add('win-highlight');
+                if (badge) badge.innerHTML = `<span class="px-3 py-0.5 rounded-full border-2 text-[10px] sm:text-xs font-black ${lr.outcome==='tai'?'bg-black border-yellow-300 text-yellow-300':'bg-white border-amber-500 text-[#1d0e04]'}">${lr.outcome.toUpperCase()} • ${lr.sum} điểm</span>`;
+            } else if (badge) {
+                badge.innerHTML = `<span class="px-2 sm:px-3.5 py-0.5 rounded-full bg-black/65 border border-amber-400/45 text-[9px] sm:text-[11px] font-bold text-amber-200">${roundSnap.phase === 'locked' ? 'Khóa cược!' : 'Online 60s'}</span>`;
+            }
+
+            const aiW = document.getElementById('ai-predict-widget');
+            if (!roundSnap.aiServerEnabled && !isAdminUser()) aiWidgetEnabled = false;
+            if (aiW) { aiW.classList.toggle('hidden', !aiWidgetEnabled); aiW.classList.toggle('flex', aiWidgetEnabled); }
+            if (roundSnap.aiPrediction) {
+                set('ai-predict-outcome-badge', roundSnap.aiPrediction.outcome.toUpperCase());
+                set('ai-predict-reason', roundSnap.aiPrediction.reason);
+                set('ai-stat-wins', roundSnap.aiStats?.wins || 0);
+                set('ai-stat-losses', roundSnap.aiStats?.losses || 0);
+            }
+        }
+
+        function renderBeadRoad() {
+            const el = document.getElementById('bead-road');
+            if (!el) return;
+            el.innerHTML = historyList.slice(-18).map(h => `<span class="${h.outcome==='tai'?'bead-tai':'bead-xiu'} w-4 h-4 sm:w-5 sm:h-5 rounded-full flex-shrink-0"></span>`).join('');
+        }
+
+        function renderHistoryModal() {
+            const taiC = historyList.filter(h => h.outcome === 'tai').length;
+            const xiuC = historyList.filter(h => h.outcome === 'xiu').length;
+            const last = historyList[historyList.length - 1];
+            const info = document.getElementById('latest-session-info');
+            if (info) info.innerHTML = last ? `Phiên gần nhất: <span class="text-yellow-300">#${last.sessionId} ${last.outcome==='tai'?'Tài':'Xỉu'}(${last.dice.join('-')})</span>` : 'Phiên gần nhất: <span class="text-yellow-300">Chưa có phiên</span>';
+            document.getElementById('stat-tai').textContent = taiC;
+            document.getElementById('stat-xiu').textContent = xiuC;
+
+            const data = historyList.slice(-18);
+            const sumSvg = document.getElementById('sum-line-chart');
+            if (sumSvg) {
+                const W = 600, H = 180, cols = 18, rows = 6, pad = 16;
+                const cw = (W - pad*2)/cols, ch = (H - pad*2)/rows;
+                let grid = '';
+                for (let r = 0; r <= rows; r++) grid += `<line x1="${pad}" y1="${pad+r*ch}" x2="${W-pad}" y2="${pad+r*ch}" stroke="rgba(255,220,140,0.16)"/>`;
+                for (let c = 0; c <= cols; c++) grid += `<line x1="${pad+c*cw}" y1="${pad}" x2="${pad+c*cw}" y2="${H-pad}" stroke="rgba(255,220,140,0.16)"/>`;
+                const pts = data.map((h, i) => {
+                    const x = pad + (i + 0.5)*cw;
+                    const y = pad + ((18 - h.sum)/15)*(H - pad*2);
+                    return `${x},${y}`;
+                }).join(' ');
+                const dots = data.map((h, i) => {
+                    const x = pad + (i + 0.5)*cw;
+                    const y = pad + ((18 - h.sum)/15)*(H - pad*2);
+                    const isTai = h.outcome === 'tai';
+                    return `<circle cx="${x}" cy="${y}" r="9" fill="${isTai?'#140c1f':'#ffffff'}" stroke="${isTai?'#f5d06b':'#cbd5e1'}" stroke-width="2"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" fill="${isTai?'#fffbe0':'#111827'}" font-size="9" font-weight="900">${h.sum}</text>`;
+                }).join('');
+                sumSvg.innerHTML = `${grid}${data.length>1?`<polyline points="${pts}" fill="none" stroke="#f5d061" stroke-width="2"/>`:''}${dots}`;
+            }
+
+            const diceSvg = document.getElementById('dice-line-chart');
+            if (diceSvg) {
+                const W = 600, H = 150, cols = 18, rows = 6, pad = 16;
+                const cw = (W - pad*2)/cols, ch = (H - pad*2)/rows;
+                let grid = '';
+                for (let r = 0; r <= rows; r++) grid += `<line x1="${pad}" y1="${pad+r*ch}" x2="${W-pad}" y2="${pad+r*ch}" stroke="rgba(255,220,140,0.16)"/>`;
+                for (let c = 0; c <= cols; c++) grid += `<line x1="${pad+c*cw}" y1="${pad}" x2="${pad+c*cw}" y2="${H-pad}" stroke="rgba(255,220,140,0.16)"/>`;
+                const colors = ['#c084fc','#facc15','#f87171'];
+                let lines = '';
+                for (let dIdx = 0; dIdx < 3; dIdx++) {
+                    if (!diceLineVisible[dIdx]) continue;
+                    const pts = data.map((h, i) => `${pad+(i+0.5)*cw},${pad+((6-h.dice[dIdx])/5)*(H-pad*2)}`).join(' ');
+                    lines += `${data.length>1?`<polyline points="${pts}" fill="none" stroke="${colors[dIdx]}" stroke-width="2"/>`:''}`;
+                    lines += data.map((h, i) => `<circle cx="${pad+(i+0.5)*cw}" cy="${pad+((6-h.dice[dIdx])/5)*(H-pad*2)}" r="3.5" fill="${colors[dIdx]}"/>`).join('');
+                }
+                diceSvg.innerHTML = `${grid}${lines}`;
+            }
+
+            document.getElementById('history-table-body').innerHTML = [...historyList].reverse().map(h => `<tr><td class="px-3 py-1.5 font-bold">#${h.sessionId}</td><td class="px-3 py-1.5 text-center">${h.dice.join('-')}</td><td class="px-3 py-1.5 text-center font-black text-yellow-300">${h.sum}</td><td class="px-3 py-1.5 text-right font-black">${h.outcome.toUpperCase()}</td></tr>`).join('');
+            let w=0,l=0,net=0;
+            betHistory.forEach(b=>{if(b.profit>0)w++;else l++;net+=b.profit;});
+            document.getElementById('bet-stat-wins').textContent = w;
+            document.getElementById('bet-stat-losses').textContent = l;
+            document.getElementById('bet-stat-profit').textContent = `${net>=0?'+':''}${formatMoney(net)}`;
+            document.getElementById('bet-history-table-body').innerHTML = betHistory.map(b=>`<tr><td class="px-2 py-1.5">#${b.sessionId} <span class="text-[9px] text-amber-300">${b.time}</span></td><td class="px-2 py-1.5 text-center">${b.side.toUpperCase()} ${formatMoney(b.betAmount)}</td><td class="px-2 py-1.5 text-center">${b.outcome.toUpperCase()} (${b.sum})</td><td class="px-2 py-1.5 text-right font-black ${b.profit>=0?'text-emerald-300':'text-red-300'}">${b.profit>=0?'+':''}${formatMoney(b.profit)}</td></tr>`).join('');
+        }
+
+        function switchHistoryTab(tab) {
+            ['chart','list','bets'].forEach(t => {
+                const el = document.getElementById(`history-view-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (el) { el.classList.toggle('hidden', t!==tab); el.classList.toggle('flex', t===tab && t!=='list'); }
+                if (btn) btn.className = t===tab ? 'px-2.5 py-1 rounded-full bg-amber-500 text-[#1d0e04]' : 'px-2.5 py-1 rounded-full text-amber-200';
+            });
+            renderHistoryModal();
+        }
+        function toggleDiceLine(i) { diceLineVisible[i] = !diceLineVisible[i]; document.getElementById(`toggle-dice-${i}`)?.classList.toggle('inactive', !diceLineVisible[i]); renderHistoryModal(); }
+
+        function renderChat() {
+            const box = document.getElementById('chat-messages');
+            if (!box) return;
+            box.innerHTML = chatList.map(m => m.role === 'system'
+                ? `<div class="px-2 py-1 rounded-lg bg-amber-950/70 border border-amber-400/35 text-[9.5px] font-bold text-amber-200">${escapeHtml(m.text)}</div>`
+                : `<div class="px-2 py-1 rounded-lg bg-black/55 border border-amber-400/20 text-[10px] break-words"><b class="text-yellow-300">${escapeHtml(m.username)}:</b> ${escapeHtml(m.text)}</div>`
+            ).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+        function renderChatUnread() {
+            const b = document.getElementById('chat-unread-badge');
+            if (!b) return;
+            b.textContent = chatUnread > 99 ? '99+' : String(chatUnread);
+            b.classList.toggle('hidden', chatUnread <= 0);
+            b.classList.toggle('flex', chatUnread > 0);
+        }
+        function handleSendChat(e) { e.preventDefault(); const inp = document.getElementById('chat-input'); if (!inp.value.trim()) return; sendWs({ type: 'chat', text: inp.value.trim() }); inp.value = ''; }
+
+        function handleUserBadgeClick() { if (currentUser) openModal('kids-menu-modal'); else { switchAuthTab('login'); openModal('auth-modal'); } }
+        function switchAuthTab(tab) {
+            document.getElementById('login-form').classList.toggle('hidden', tab !== 'login');
+            document.getElementById('register-form').classList.toggle('hidden', tab !== 'register');
+            document.getElementById('register-form').classList.toggle('flex', tab === 'register');
+        }
+        function handleLogin(e) { e.preventDefault(); sendWs({ type: 'login', username: document.getElementById('login-username').value, password: document.getElementById('login-password').value }); closeModal('auth-modal'); }
+        function handleRegister(e) {
+            e.preventDefault();
+            const pw = document.getElementById('register-password').value;
+            const cf = document.getElementById('register-confirm').value;
+            if (pw !== cf) return showToast('Mật khẩu xác nhận không khớp!', 'lose');
+            sendWs({ type: 'register', username: document.getElementById('register-username').value, password: pw });
+            closeModal('auth-modal');
+        }
+        function handleMenuAuthAction() {
+            closeModal('kids-menu-modal');
+            if (currentUser) { localStorage.removeItem(TOKEN_KEY); sendWs({ type: 'logout' }); }
+            else { switchAuthTab('login'); openModal('auth-modal'); }
+        }
+        function openChangePasswordModal() {
+            if (!currentUser) return showToast('Vui lòng đăng nhập!', 'lose');
+            ['cp-old','cp-new','cp-confirm'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            openModal('change-password-modal');
+        }
+        function handleChangePassword(e) {
+            e.preventDefault();
+            const oldPassword = document.getElementById('cp-old').value;
+            const newPassword = document.getElementById('cp-new').value;
+            const confirm = document.getElementById('cp-confirm').value;
+            if (newPassword !== confirm) return showToast('Nhập lại mật khẩu mới không khớp!', 'lose');
+            sendWs({ type: 'change_password', oldPassword, newPassword });
+            closeModal('change-password-modal');
+        }
+
+        function openBetPanel(side) {
+            if (!currentUser) { switchAuthTab('login'); openModal('auth-modal'); return; }
+            if (roundSnap.phase !== 'betting') return showToast('Đã khóa cược phiên này!', 'lose');
+            activeSide = side;
+            const panel = document.getElementById('bet-control-panel');
+            panel.classList.remove('hidden', 'bet-panel-active-tai', 'bet-panel-active-xiu');
+            panel.classList.add('flex', side === 'tai' ? 'bet-panel-active-tai' : 'bet-panel-active-xiu');
+            document.getElementById('bet-target-badge').textContent = `ĐẶT CƯỢC ${side.toUpperCase()}`;
+            document.getElementById('bet-amount-input').value = '';
+        }
+        function addPendingChip(v) { const inp = document.getElementById('bet-amount-input'); inp.value = formatMoney(Math.min(balance, (parseInt(inp.value.replace(/[^\d]/g,''),10)||0)+v)); }
+        function setAllInBet() { document.getElementById('bet-amount-input').value = formatMoney(balance); }
+        function cancelBetPanel() { activeSide = null; const p = document.getElementById('bet-control-panel'); p.classList.add('hidden'); p.classList.remove('flex'); }
+        function confirmBet() {
+            const amount = parseInt(document.getElementById('bet-amount-input').value.replace(/[^\d]/g,''),10)||0;
+            if (!activeSide || amount <= 0) return showToast('Nhập số xu cược!', 'lose');
+            sendWs({ type: 'place_bet', side: activeSide, amount });
+            cancelBetPanel();
+        }
+
+        function toggleSound() { soundEnabled = !soundEnabled; document.getElementById('menu-sound-status').textContent = soundEnabled ? 'ĐANG BẬT' : 'ĐANG TẮT'; }
+        function toggleSqueezeMode() { squeezeMode = !squeezeMode; document.getElementById('menu-squeeze-status').textContent = squeezeMode ? 'ĐANG BẬT' : 'ĐANG TẮT'; renderBoard(); }
+        function toggleAiPredictWidget(force) {
+            if (!roundSnap.aiServerEnabled && !isAdminUser()) return showToast('Admin đã tắt AI toàn SV!', 'lose');
+            aiWidgetEnabled = typeof force === 'boolean' ? force : !aiWidgetEnabled;
+            renderBoard();
+        }
+        function updateMenuVisibility() {
+            const adm = isAdminUser();
+            const reg = !!currentUser && !adm;
+            const setVis = (id, show) => { const el = document.getElementById(id); if (el) { el.classList.toggle('hidden', !show); el.classList.toggle('flex', show); } };
+            setVis('header-admin-btn', adm); setVis('menu-crown-hub-btn', adm);
+            setVis('menu-change-pw-btn', !!currentUser); setVis('menu-vuot-link-btn', !!currentUser); setVis('menu-checkin-btn', !!currentUser);
+            setVis('menu-redeem-code-btn', reg); setVis('menu-create-ticket-btn', reg); setVis('menu-create-withdraw-btn', reg);
+            document.getElementById('menu-auth-btn').textContent = currentUser ? `Đăng xuất (${currentUser.username})` : 'Đăng nhập / Đăng ký';
+            if (!adm) { crownPanelOpen = false; document.getElementById('admin-crown-panel').classList.add('hidden'); }
+        }
+        function openAdminCrownPanel() { if (isAdminUser()) { crownPanelOpen = true; document.getElementById('admin-crown-panel').classList.remove('hidden'); renderAdminViews(); } }
+        function closeAdminCrownPanel() { crownPanelOpen = false; document.getElementById('admin-crown-panel').classList.add('hidden'); }
+        function toggleAdminCrownPanel(e) { e.stopPropagation(); if (crownPanelOpen) closeAdminCrownPanel(); else openAdminCrownPanel(); }
+        function setForcedOutcome(outcome) { sendWs({ type: 'admin_force_outcome', outcome }); }
+        function toggleAiServerEnabled() { sendWs({ type: 'admin_toggle_ai_server' }); }
+
+        function openAdminTopupModal() {
+            if (!adminData) return;
+            document.getElementById('admin-user-select').innerHTML = Object.keys(adminData.users).map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)} (${formatMoney(adminData.users[n].balance)})</option>`).join('');
+            openModal('admin-topup-modal');
+        }
+        function submitAdminTopup() { sendWs({ type: 'admin_topup', target: document.getElementById('admin-user-select').value, amount: document.getElementById('admin-amount-input').value, announce: document.getElementById('admin-announce-chat').checked }); closeModal('admin-topup-modal'); }
+        function openAdminUsersModal() { renderAdminViews(); openModal('admin-users-modal'); }
+        function openAdminPasswordsModal() { renderAdminViews(); openModal('admin-passwords-modal'); }
+        function openAdminCreateCodeModal() { renderAdminViews(); openModal('admin-create-code-modal'); }
+        function submitCreateGiftcode() { sendWs({ type: 'admin_create_giftcode', code: document.getElementById('giftcode-name-input').value, amount: document.getElementById('giftcode-amount-input').value }); }
+        function openRedeemCodeModal() { openModal('redeem-code-modal'); }
+        function submitRedeemGiftcode() { sendWs({ type: 'redeem_giftcode', code: document.getElementById('redeem-code-input').value }); closeModal('redeem-code-modal'); }
+        function openCreateTicketModal() { openModal('create-ticket-modal'); }
+        function submitCreateTicket() { sendWs({ type: 'create_ticket', amount: document.getElementById('ticket-amount-input').value }); closeModal('create-ticket-modal'); }
+        function openCheckTicketModal() { renderAdminViews(); openModal('check-ticket-modal'); }
+        function openCreateWithdrawModal() { openModal('create-withdraw-modal'); }
+        function submitCreateWithdraw() { sendWs({ type: 'create_withdraw', bankName: document.getElementById('withdraw-bank-input').value, accountNumber: document.getElementById('withdraw-account-input').value, amount: document.getElementById('withdraw-amount-input').value }); closeModal('create-withdraw-modal'); }
+        function openCheckWithdrawModal() { renderAdminViews(); openModal('check-withdraw-modal'); }
+        function openAdminLinksModal() { renderAdminViews(); openModal('admin-links-modal'); }
+        function submitCreateLink() { sendWs({ type: 'admin_create_link', url: document.getElementById('admin-link-url-input').value, reward: document.getElementById('admin-link-reward-input').value }); }
+        function toggleVuotLinkPanel(force) { const p = document.getElementById('vuot-link-panel'); const show = typeof force === 'boolean' ? force : p.classList.contains('hidden'); p.classList.toggle('hidden', !show); p.classList.toggle('flex', show); renderVuotLink(); }
+        function renderVuotLink() {
+            const box = document.getElementById('vuot-link-list');
+            if (!box) return;
+            box.innerHTML = linkTasks.length ? linkTasks.map(t => `<div class="rounded-xl bg-black/60 border border-amber-400/35 p-2 flex flex-col gap-1"><div class="text-[10px] break-all">${escapeHtml(t.url)}</div><div class="text-emerald-300 font-black text-[10px]">+${formatMoney(t.reward)} xu</div><button onclick="sendWs({type:'start_link_task',taskId:'${t.id}'})" class="py-1 rounded-lg bg-amber-500 text-[#1d0e04] font-black text-[10px]">Làm</button></div>`).join('') : '<div class="text-xs text-amber-200/70 text-center py-4">Chưa có link.</div>';
+        }
+        function renderCheckin() {
+            document.getElementById('checkin-current-day').textContent = `Ngày ${checkinState.nextDay || 1}`;
+            document.getElementById('checkin-streak-badge').textContent = `Chuỗi: ${checkinState.streak || 0}`;
+            document.getElementById('checkin-cycle-count').textContent = `Chu kỳ: ${checkinState.cycleCount || 0}`;
+            const cells = [];
+            for (let d = 1; d <= 30; d++) {
+                const rw = d<=15?500:d<=23?1000:d<=28?2000:d===29?3500:5000;
+                const done = d < (checkinState.nextDay || 1);
+                cells.push(`<div class="rounded-lg border p-1 text-center text-[9px] font-black ${done?'bg-emerald-950 border-emerald-400 text-emerald-300':'bg-black/60 border-amber-400/30 text-yellow-300'}">N${d}<br>+${rw}</div>`);
+            }
+            document.getElementById('checkin-grid').innerHTML = cells.join('');
+        }
+        function renderAdminViews() {
+            if (!adminData) return;
+            const pendingT = adminData.tickets.filter(t=>t.status==='pending').length + adminData.withdraws.filter(w=>w.status==='pending').length + adminData.linkSubmissions.filter(s=>s.status==='pending').length;
+            const tb = document.getElementById('crown-ticket-badge');
+            if (tb) { tb.textContent = pendingT; tb.classList.toggle('hidden', pendingT<=0); tb.classList.toggle('flex', pendingT>0); }
+
+            document.getElementById('admin-users-list').innerHTML = Object.entries(adminData.users).map(([n,u],i)=>`<div class="rounded-xl bg-black/60 border border-amber-400/30 p-2 flex flex-col gap-1.5"><div class="flex justify-between text-xs font-black"><span>${escapeHtml(n)}</span><span class="text-yellow-300">${formatMoney(u.balance)}</span></div><div class="flex gap-1"><input id="ded-${i}" type="number" placeholder="Xu trừ" class="flex-1 bg-[#140b04] border border-amber-400/50 rounded-lg px-2 py-1 text-xs"><button onclick="sendWs({type:'admin_deduct',target:'${escapeHtml(n)}',amount:document.getElementById('ded-${i}').value,announce:document.getElementById('admin-deduct-announce-chat').checked})" class="px-3 py-1 rounded-lg bg-red-700 text-white text-xs font-black">Trừ</button></div></div>`).join('');
+            document.getElementById('admin-passwords-list').innerHTML = Object.entries(adminData.users).map(([n,u])=>`<div class="rounded-xl bg-black/60 border border-purple-400/30 p-2 text-xs"><b>TK:</b> ${escapeHtml(n)} • <b>MK:</b> <span class="text-yellow-300">${escapeHtml(u.password)}</span></div>`).join('');
+            document.getElementById('giftcode-history-list').innerHTML = adminData.giftcodes.map(g=>`<div class="flex justify-between items-center bg-black/60 border border-amber-400/30 rounded-lg px-2.5 py-1.5 text-xs"><span><b>${escapeHtml(g.code)}</b> (+${formatMoney(g.amount)})</span><button onclick="sendWs({type:'admin_delete_giftcode',id:'${g.id}'})" class="text-red-400"><i class="fa-solid fa-trash"></i></button></div>`).join('');
+            document.getElementById('ticket-list-container').innerHTML = adminData.tickets.map(t=>`<div class="rounded-xl bg-black/60 border border-amber-400/30 p-2 text-xs flex flex-col gap-1"><div class="flex justify-between"><b>${escapeHtml(t.username)}</b><span>+${formatMoney(t.amount)} (${t.status})</span></div>${t.status==='pending'?`<div class="grid grid-cols-2 gap-1"><button onclick="sendWs({type:'admin_ticket_action',id:'${t.id}',action:'approve'})" class="py-1 rounded bg-emerald-700 font-black">Nạp</button><button onclick="sendWs({type:'admin_ticket_action',id:'${t.id}',action:'reject'})" class="py-1 rounded bg-red-700 font-black">Huỷ</button></div>`:''}</div>`).join('');
+            document.getElementById('withdraw-list-container').innerHTML = adminData.withdraws.map(w=>`<div class="rounded-xl bg-black/60 border border-emerald-400/30 p-2 text-xs flex flex-col gap-1"><div><b>${escapeHtml(w.username)}</b> • ${escapeHtml(w.bankName)} • ${escapeHtml(w.accountNumber)} • ${formatMoney(w.amount)} (${w.status})</div>${w.status==='pending'?`<div class="grid grid-cols-2 gap-1"><button onclick="sendWs({type:'admin_withdraw_action',id:'${w.id}',action:'approve'})" class="py-1 rounded bg-emerald-700 font-black">Duyệt</button><button onclick="sendWs({type:'admin_withdraw_action',id:'${w.id}',action:'reject'})" class="py-1 rounded bg-red-700 font-black">Huỷ</button></div>`:''}</div>`).join('');
+            document.getElementById('admin-link-task-list').innerHTML = adminData.linkTasks.map(t=>`<div class="flex justify-between items-center bg-black/60 rounded-lg px-2 py-1 text-[10px]"><span class="truncate">${escapeHtml(t.url)} (+${formatMoney(t.reward)})</span><button onclick="sendWs({type:'admin_delete_link',id:'${t.id}'})" class="text-red-400 ml-2"><i class="fa-solid fa-trash"></i></button></div>`).join('');
+            document.getElementById('admin-link-submission-list').innerHTML = adminData.linkSubmissions.map(s=>`<div class="rounded-lg bg-black/60 p-2 text-[10px] flex flex-col gap-1"><div><b>${escapeHtml(s.username)}</b> • +${formatMoney(s.reward)} (${s.status})</div>${s.status==='pending'?`<div class="grid grid-cols-2 gap-1"><button onclick="sendWs({type:'admin_link_action',id:'${s.id}',action:'approve'})" class="py-1 rounded bg-emerald-700 font-black">Duyệt</button><button onclick="sendWs({type:'admin_link_action',id:'${s.id}',action:'reject'})" class="py-1 rounded bg-red-700 font-black">Huỷ</button></div>`:''}</div>`).join('');
+        }
+
+        function initBowlDrag() {
+            const bowl = document.getElementById('bowl');
+            const plate = document.getElementById('plate-wrapper');
+            if (!bowl || !plate) return;
+            let dragging=false, sx=0, sy=0;
+            const start=(x,y)=>{ if (roundSnap.phase!=='result'||localBowlOpened) return; dragging=true; sx=x; sy=y; bowl.classList.add('dragging'); };
+            const move=(x,y)=>{ if (!dragging) return; const dx=x-sx, dy=y-sy; bowl.style.transform=`translate3d(${dx}px,${dy}px,0)`; if (Math.hypot(dx,dy) >= (plate.offsetWidth||140)*0.65) { dragging=false; localBowlOpened=true; renderBoard(); } };
+            const end=()=>{ if (!dragging) return; dragging=false; bowl.classList.remove('dragging'); bowl.style.transform='translate3d(0,0,0)'; };
+            bowl.addEventListener('mousedown', e=>start(e.clientX,e.clientY));
+            window.addEventListener('mousemove', e=>move(e.clientX,e.clientY));
+            window.addEventListener('mouseup', end);
+            bowl.addEventListener('touchstart', e=>{ if(e.touches[0]) start(e.touches[0].clientX,e.touches[0].clientY); }, {passive:true});
+            window.addEventListener('touchmove', e=>{ if(dragging&&e.touches[0]){ e.preventDefault(); move(e.touches[0].clientX,e.touches[0].clientY); } }, {passive:false});
+            window.addEventListener('touchend', end);
+        }
+
+        initBowlDrag();
+        renderBoard();
+        connectWs();
+    </script>
+</body>
+</html>
